@@ -487,3 +487,343 @@ Bu tanım, elementin kendi arka plan ve kenarlık görünümünü yuvarlatır. A
 kullanılabilir.
 
 **Dikkat:** `overflow: hidden`, taşan içerikleri ve bazı görsel efektleri kesebilir. Bu nedenle her kartta otomatik olarak kullanılmamalıdır.
+
+## bordder-image - Görselle Kenarlık Oluşturma
+*border-image*, bir elementin kenarlığını düz renkli çizgiler yerine bir görsel veya gradient kullanarak oluşturmayı sağlar.
+
+Temel seviyede en önemli nokta, bu özelliğin normal border kullanımından farklı olarak kenarlık görselini dilimleyip kenarlık bölgesine yerleştirmesidir.
+
+### Temel Örnek
+```
+    .box{
+        border: 8px solid transparent;
+        border-image-source: linear-gradient(
+            to right,
+            #7d8570,
+            #cfc6ae
+        );
+        border-image-slice: 1;
+    }
+```
+
+Burada gradient, kenarlık görseli olarak kullanılır.
+
+### Yaygın Alt Özellikler
+|Özellik                |Görevi                                               |
+|-----------------------|-----------------------------------------------------|
+|border-image-source    |Kullanılacak görseli veya gradient'i belirler        |
+|border-image-slice     |Kaynak görselin nasıl dilimleneceğini belirler       |
+|border-image-width     |Kenarlık görselinin çizim genişliğini belirler       |
+|border-image-outset    |Görselin kenarlık kutusunun dışına ne kadar taşacağını belirler    |
+|border-image-repeat    |Dilimlerin tekrar veya ölçekleme davranışını belirler|
+
+### Shorthand Kullanımı
+```
+    .box {
+        border: 8px solid transparent;
+        border-image: linear-gradient(to right, red, blue) 1;
+    }
+```
+Buradaki 1 , border-image-slice değeridir.
+
+### border-image ve border-radius Birlikte Kullanımı
+Önemli bir sınırlama vardır:
+`border-image, border-radius tarafından normal bir kenarlıkgibi yuvarlatılmaz.`
+
+Yuvarlatılmış gradient kenarlık isteniyorsa alternatif yöntemler kullanılabilir. Örneğin iki arka plan katmanı ile:
+```
+    .gradient-border {
+        border: 2px solid transparent;
+        border-radius: 12px;
+
+        background:
+            linear-gradient(#ffffff, #ffffff) padding-box,
+            linear-gradient(to right, #7d8570, #cfc6ae) border-box;
+    }
+```
+
+Bu örnekte:
+- İlk katman içerik ve padding alanının arka planını oluşturur.
+- İkinci katman kenaarlık alanında gradient görünümü sağlar.
+- border-radius köşelerin yuvarlatılmasına yardımcı olur.
+
+Bu yöntem, gradient kenarlıklı kartlarda kullanılabilir.
+
+## outline - Dış Çizgi
+outline, bir elementin çevresine çizilen ve özellikle klavye odağını göstermek için kullanılan CSS özelliğidir.
+
+Görünüş olarak border ile benzer olabilir, ancak önemli davranış farkları vardır.
+
+### Temel Kullanım
+```
+    .button {
+        outline: 2px solid #7d8570;
+    }
+```
+
+### outline Shorthand
+`outline: width style color;`
+
+Örnek: 
+```
+    input {
+        outline:2px solid $7d8570;
+    }
+```
+outline da şu alt özelliklerle tanımlanabilir:
+```
+    input {
+        outline-width: 2px;
+        outline-style: solid;
+        outline-color: #7d8570;
+    }
+```
+
+### border ve outline Arasındaki Fark
+|Özellik        |border             |outline                |
+|---------------|-------------------|-----------------------|
+|Box Model'in bir parçası mı?|Evet  |Hayır  |
+|Elementin kutu boyutunu etkiler mi?|Etkileyevilir|Hayır    |
+|Ayrı kenarlar tanımlanabilir mi? |Evet     |Normal kullanımda hayır    |
+|border-radius ile ilişkisi|Köşeleri yuvarlatabilir |Çizimi tarayıcıya göre değişebilir|
+|Yaygın kullanım|Kart, buton, kutu kenarlığı|Klavyr odağı ve vurgu  |
+
+### Box Model Açısından Fark
+```
+    .box {
+        width: 200px;
+        padding: 20px;
+        border: 4px solid #333;
+    }
+```
+
+Varsayılan box-sizing: content-box altında border, elementin toplam dış genişliğine dahil edilir.
+
+Ancak:
+```
+    .box {
+        width: 200px;
+        padding: 20px;
+        outline: 4px solid #333;
+    }
+```
+outline kutu ölçüsüne eklenmez.
+
+Bu nedenle outline eklemek normal yerleşimde komşu elementlerin konumunu değiştirmez.
+
+**Not:** Outline görsel olarak diğer içeriklerin üzerine taşabilir; bu nedenle görünürlük ve kesilme durumları kontrol edilmelidir.
+
+## outline-offset - Dış Çizgi Mesafesi
+outline-offset, outline ile elementin kenarlık sınırı arasındaki mesafeyi belirler.
+
+### Temel Kullanım
+```
+    ".button {
+        outline: 2px solid #7d8570;
+        outline-offset: 4px;
+    }
+```
+Bu örnekte outline, elementin kenarlığından 4px dışarıda çizilir.
+```
+    ┌───────────────────────┐
+    │       OUTLINE         │
+    │   ┌───────────────┐   │
+    │   │    BUTTON     │   │
+    │   └───────────────┘   │
+    └───────────────────────┘
+```
+
+Şema gerçek CSS ölçülerini değil, iki çizgi arasındaki mesafe mantığını gösterir.
+
+### Negatif Değer Kullanımı
+```
+    .button {
+        outline: 2px solid #7d8570;
+        outline-offset: -4px;
+    }
+```
+
+Negatif değer, outline'ın içeri doğru konumlanmasını sağlayabilir. Ancak bu kullanımda çizginin içerikle çakışmasına dikkat edilmelidir.
+
+## :focus ve :focus-visible ile Erişilebilirlik
+outline özeliiğinin en önemli kullanım alanlarından biri klavye odağıdır.
+
+Kullanıcılar bir web sitesinde yalnızca fareyle gezinmez. Klavye, ekran okuyucu veya farklı yardımcı yeknolojiler de kullanabilir. Örneğin `Tab` tuşuyla bir butona gelindiğinde, hangi elementin odakta olduğunu anlamak gerekir.
+
+### Varsayılan Focus Göstergesi
+Tarayıcılar, odaklanabilrn elementlere varsayılan focus göstergesi uygulayabilir.
+```
+    button:focus {
+        outline: 2px solid blue;
+    }
+```
+
+Bu örnekte buton odaklandığında outline görüntülenir.
+
+### :focus-visible Kullanımı
+`:focus-visible`, tarayıcının odak göstergesini gerekli gördüğü durumları hedefler. Özellikle klavyeyle gezinirken focus göstergesinin görünür olmasını sağlamak için kullanışlıdır.
+
+```
+    .button:focus-visible {
+        outline:3px solid #7d8570;
+        outline-offset: 3px;
+    }
+```
+
+### Gerçek Proje Örneği
+```
+    .button {
+        padding: 12px 20px;
+        border: 1px solid #7d8570;
+        border-radius: 8px;
+
+        background-color: #7d8570;
+        color: #ffffff;
+
+        cursor: pointer;
+    }
+
+    .button:hover {
+        background-color: #6d7563;
+    }
+
+    .button:focus-visible {
+        outline: 3px solid #26251f;
+        outline-offset: 3px;
+    }
+```
+
+Bu örnekte:
+- Normal durumda butonun kendi kenarlığı vardır.
+- Hover durumunda arka plan rengi değişir.
+- Klavye odağında ek bir outline görüntülenir.
+
+### Sık Yapılan Erişilebilirlik Hatası
+```
+    button:focus {
+        outline: none;
+    }
+```
+Bu kullanım, alternatif bir odak göstergesi sağlanmadığında klavye kullanıcılarının hangi elementteolduklarını anlamasını zorlaştırır.
+
+Daha doğru yaklaşım:
+```
+    button:focus-visible {
+        outline: 3px solid #26251f;
+        outline-offset: 3px;
+    }
+```
+
+**Temel Kural:** Focus göstergesi kaldırılacaksa, yerine en az onun kadar fark edilebilir bir görsel gösterge sağlanmalıdır.
+
+## box-shadoe - Kutu Gölgesi
+`box-shadow`, bir elementin kutusunun çevresine veya içine gölge eklememizi sağlar.
+
+Bu özellik özellikle kartlar, butonlar, açılır menüler ve modal pencerelerde kullanılır.
+
+### Temel Kullanım
+```
+    .card {
+        box-shadow: 0 4px 12px rgbs(0,0,0,0.1);
+    }
+```
+Burada kartın altında hafif bir gölge oluştur.
+
+**Sözdizimi:** `box-shadow: offset-x offset-y blur-radius spread-radius color;`
+
+|Değer                              |Görevi                            |
+|-----------------------------------|----------------------------------|
+|offset-x                           |Gölgenin yatay kaymasını belirler |
+|offset-y                           |Gölgenin dikey kaymasını belirler |
+|blur-radius                        |Gölgenin bulanıklığını belirler   |
+|spread-radius                      |Gölgenin yayılma miktarını belirler|
+|color                              |Gölgenin rengini belirler          |
+|inset                              |Gölgeyi kutunun içine uygular      |
+
+İlk iki uzunluk değeri zorunludur. Diğer değerler isteğe bağlıdır.
+
+Örnek:
+```
+    .card {
+        box-shadow: 2px 4px 12px 0 rgba(0, 0, 0, 0.15);
+    }
+```
+
+Şema:
+```
+    box-shadow: 2px 4px 12px 0 rgba(0,0,0,.15);
+                │   │   │    │       │
+                │   │   │    │       └── Renk
+                │   │   │    └────────── Spread
+                │   │   └─────────────── Blur
+                │   └─────────────────── Y kayması
+                └─────────────────────── X kayması
+```
+
+### 1. Yatay ve Dikey Kayma
+```
+    .box {
+        box-shadow: 5px 5px #333;
+    }
+```
+Gölge sağa ve aşağıya kayar. Negatif değerler de kullanılabilir.
+```
+    .box{
+        box-shadow: -5px -5px #333;
+    }
+```
+Bu durumda gölge sola ve yukarıya kayar.
+
+### 2. Bulanıklık
+```
+    .box{
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+```
+16px değeri bulanıklık yarıçapını belirler. Değer büyüdükçe gölge daha yumuşak ve yaygın görünür. Bulanıklık yarıçapı negatif olamaz.
+
+### 3. Yayılma - spread-radius
+```
+    .box {
+        box-shadow: 0 0 0 4px #7d8570;
+    }
+```
+Bu örnekte gölge bulanık değildir; kutunun çevresinde 4px yayılmış bir çizgi gibi görünür.
+
+Negatif spread değeri de kullanılabilir.
+```
+    .box {
+        box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.2);
+    }
+```
+Bu kullanım daha kontrollü ve dar bir gölge oluşturabilir.
+
+### 4. İç Gölge - inset
+Normalde box-shadow, kutunun dışına uygulanır. *inset* kullanıldığında gölge kutunun içine çizilir.
+```
+    .input {
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+```
+Bu teknik içe gömülü bir görünüm oluşturmak için kullanılabilir.
+
+### 5. 5. Birden Fazla Gölge
+Bir elemente virgülle ayrılmış birden fazla gölge uygulanabilir.
+``` 
+    .card {
+        box-shadow:
+            0 2px 4px rgba(0, 0, 0, 0.08),
+            0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+```
+Bu örnekte iki gölge katmanı birlikte kullanılır. İlk gölge daha yakın ve hafif, ikinci gölge daha geniştir.
+
+**Önemli:** Birden fazla gölge tanımlandığında ilk yazılan gölge, diğer gölgelerin üzerinde çizilir.
+
+## box-shadow ve text-shadow Farkı
+Önceki bölümlerde *text-shadow* özelliğini tipografi kapsamında incelemiştik. İki özellik arasındaki temel fark, uygulandıkları alandır.
+
+|Özellik                    |Etki                               |
+|---------------------------|-----------------------------------|
+|box-shadow                 |Elementin kutusuna gölge uygular   |
+|text-shadow                |Metin karakterlerine gölge uygular |
