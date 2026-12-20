@@ -716,7 +716,7 @@ Daha doğru yaklaşım:
 
 **Temel Kural:** Focus göstergesi kaldırılacaksa, yerine en az onun kadar fark edilebilir bir görsel gösterge sağlanmalıdır.
 
-## box-shadoe - Kutu Gölgesi
+## box-shadow - Kutu Gölgesi
 `box-shadow`, bir elementin kutusunun çevresine veya içine gölge eklememizi sağlar.
 
 Bu özellik özellikle kartlar, butonlar, açılır menüler ve modal pencerelerde kullanılır.
@@ -827,3 +827,377 @@ Bu örnekte iki gölge katmanı birlikte kullanılır. İlk gölge daha yakın v
 |---------------------------|-----------------------------------|
 |box-shadow                 |Elementin kutusuna gölge uygular   |
 |text-shadow                |Metin karakterlerine gölge uygular |
+
+**box-shadow**
+```
+    .card {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+```
+
+**text-shadow**
+```
+    .title {
+        text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+```
+
+text shadow, kutu kenarlığını değil metnin görünümünü etkiler.
+
+### box-shadow ve filter: dropshadow() Farkı
+```
+    .image {
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    }
+```
+
+Bu iki özellik aynı sonucu üretmek zorunda değildir.
+
+- box-shadow, elementin kutu şeklini esas alır.
+- drop-shadow(), filtrelenen görüntünün saydamlık sınırlarına göre gölge oluşturabilir.
+
+Örneğin saydam arka planlı bir PNG görselinde drop-shadow() nesnenin görünür şekline daha uygun bir gölge oluşturabilir.
+
+## Border, Outline ve Shadow Karşılaştırması
+Bu üç özellik birbirine benzer görsel sonuçlar oluşturabilir, ancak kullanım amaçları farklıdır.
+
+|Özellik            |border            |outline            |box-shadow             |
+|-------------------|------------------|-------------------|-----------------------|
+|Temel amaç       |Kenarlık oluşturma|Dış çizgi ve focus göstergesi|Gölge oluşturmak|
+|Box Model boyutunu etkiler mi?|Etkileyebilir|Hayır|Hayır|
+|Farklı kenarlar tanımlanabilir mi? |Evet|Hayır|Doğrudan hayır  |
+|Bulanıklık destekler mi?|Hayır |Hayır  |Evet   |
+|İç gölge oluşturabilir mi?  |Hayır      |Hayır      |Evet       |
+|Focus göstergesi için uygun mu?    |Kullanılabilir     |Özellikle uygundur|Alternatid olarak kullanılabilir    |
+
+### Hangi Durumda Hangisini Kullanmalıyız?
+***Border:*** Kartın, input'un veya butonun kalıcı kenarlığını oluşturmak için.
+***Outline:*** Özellikle klavye odağını göstermek için.
+***Box-shadow:*** Kartı arka plandan ayırmak, derinlik oluşturmak veya dekoratif vurgu yapmak için.
+
+## GERÇEK PROJE ÖRNEKLERİ
+### 1. Ürün Kartı
+Bir e-ticaret sitesinde ürün kartı tasarladığımızı düşünelim.
+
+HTML:
+```
+    <article class="product-card">
+        <img src="product.jpg" alt="Altın renkli bileklik">
+
+        <div class="product-card__content">
+            <h3>Minimal Bileklik</h3>
+            <p>1.250 TL</p>
+            <button type="button">Sepete Ekle</button>
+        </div>
+    </article>
+```
+
+CSS:
+```
+    .product-card {
+        overflow: hidden;
+        background-color: #ffffff;
+
+        border: 1px solid #e5e2da;
+        border-radius: 12px;
+
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .product-card img {
+        display: block;
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+    }
+
+    .product-card__content {
+        padding: 20px;
+    }
+
+    .product-card__content button {
+        padding: 12px 16px;
+
+        border: 1px solid #7d8570;
+        border-radius: 8px;
+
+        background-color: #7d8570;
+        color: #ffffff;
+        cursor: pointer;
+    }
+
+    .product-card__content button:focus-visible {
+        outline: 3px solid #26251f;
+        outline-offset: 3px;
+    }
+```
+
+Bu örnekte:
+- *border*, kartın sınırını belirler.
+- *border-radius*, köşeleri yuvarlatır.
+- *box-shadow*, hafif bir derinlik oluşturur.
+- *outline*, butonun klavye odağını gösterir.
+
+**Not:** Kartta *overflow: hidden* kullanıldığı için, kartın sınırları dışına taşan çocuk element efektleri kesilebilir. Özelliklr focus göstergeleri bu açıdan test edilmelidir.
+
+### 2. Form Alanı
+HTML:
+```
+    <label for="email">E-posta</label>
+    <input
+        id="email"
+        class="form-input"
+        type="email"
+        placeholder="ornek@email.com"
+    >
+```
+
+CSS:
+```
+    .form-input {
+        width: 100%;
+        padding: 12px 16px;
+
+        border: 1px solid #cfc6ae;
+        border-radius: 8px;
+
+        background-color: #ffffff;
+        color: #26251f;
+    }
+
+    .form-input:focus-visible {
+        border-color: #7d8570;
+        outline: 3px solid #7d8570;
+        outline-offset: 2px;
+    }
+```
+Burada form alanı odaklandığında kenarlık ve outline birlikte kullanılabilir.
+
+### 3. Hover Efektli Kart
+CSS:
+```
+    .card {
+        padding: 24px;
+
+        border: 1px solid #e5e2da;
+        border-radius: 12px;
+
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+        border-color: #7d8570;
+
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+```
+Bu örnekte kullanıcı kartın üzerine geldiğinde kenarlık rengi ve gölge değişir. *transition* özelliğini ilerleyen derslerde ayrıntılı inceleyeceğiz.
+
+### 4. Bildirim Kutusu
+HTML:
+```
+    <div class="notice">
+        <strong>Bilgilendirme</strong>
+        <p>Siparişiniz başarıyla oluşturuldu.</p>
+    </div>
+```
+
+CSS:
+```
+    .notice {
+        padding: 16px 20px;
+
+        background-color: #f2f0eb;
+        border-inline-start: 4px solid #7d8570;
+        border-radius: 8px;
+    }
+```
+
+Bu örnekte kenarlık, bildirim kutusunun görsel olarak vurgulanmasını sağlar.
+
+## SIK YAPILAN HATALAR
+### 1. border-style Tanımlamamak
+```
+    .box {
+        border-width: 2px;
+        border-color: red;
+    }
+```
+
+Bu kullanımda border-style varsayılan olarak none olduğu için kenarlık görünmeyebilir. 
+
+Doğru kullanım:
+```
+    .box {
+        border: 2px solid red;
+    }
+```
+
+### 2. border ile outline Özelliklerini Aynı Sanmak
+border kutu boyutunu etkileyebilirken outline normal yerleşim ölçülerini değiştirmez.
+
+Bu nedenle özellikle focus göstergelerinde outline tercih edilebilir.
+
+### 3. Focus Göstergesini Tamamen Kaldırmak
+```
+    input:focus {
+        outline:none;
+    }
+```
+Alternatif bir gösterge yoksa erişilebilirlik açısından sorun oluşturulabilir.
+
+Daha uygun kullanım:
+```
+    input:focus-visible {
+        outline: 2px solid #26251f;
+        outline-offset: 2px;
+    }
+```
+
+### 4. border-radius: 50% Her Zaman Daire Oluşturur Sanmak
+```
+    .avatar {
+        width: 160px;
+        height: 80px;
+        border-radius: 50%;
+    }
+```
+Bu element daire değil, elips biçiminde görünebilir. Dairesel bir görünüm için genişlik ve yükseklik eşit olmalıdır.
+
+### 5. Gölgeyi Gereğinden Fazla Kullanmak
+```
+    .card{
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+```
+
+Bu değerler çok güçlü bir gölge oluşturabilir. Gölge miktarı tasarımın amacı ve görsel hiyerarşisine göre seçilmelidir.
+
+### 6. box-shadow Elementin Boyutunu Büyütür Sanmak
+```
+    .card {
+        box-shadow: 0 0 0 6px red;
+    }
+```
+Gölge görsel olarak kutunun dışına yayılabilir, ancak normal yerleşimde kutunun boyutunu artırmaz.
+
+### 7. border-image ile Yuvarlatılmış Köşe Beklemek
+```
+    .card {
+        border: 4px solid transparent;
+        border-radius: 12px;
+        border-image: linear-gradient(red, blue) 1;
+    }
+```
+Bu kullanım, beklenen yuvarlatılmış gradient kenarlığı oluşturmayabilir. Böyle durumlarda katmanlı arka plan yaklaşımı daha uygun olabilir.
+
+### 8. overflow: hidden ile Focus Çizgisini Kesmek
+Bir elementin dışına taşan outline veya gölge, üst kapsayıcının *overflow:hidden* ayarı nedeiyle kesilebilir.
+
+Bu nedenle özellikle kart içindeki buton ve bağlantıların focus durumları kontrol edilmelidir.
+
+## Kısaca Özet
+CSS'te kenarlıklar, dış çizgiler ve gölgeler elementlerin görsel sınırlarını ve arayüzdeki vurgularını kontrol etmemizi sağlar.
+
+### Kenarlık Özellikleri
+|Özellik                            |Görevi                             |
+|-----------------------------------|-----------------------------------|
+|border-width                       |Kenarlık kalınlığı                 |
+|border-style                       |Kenarlık stili                     |
+|border-color                       |Kenarlık rengi                     |
+|border                             |Kenarlık shorthand                 |
+|border-top                         |Üst kenarlık                       |
+|border-right                       |Sağ kenarlık                       |
+|border-bottom                      |Alt kenarlık                       |
+|border-left                        |Sol kenarlık                       |
+|border-radius                      |Köşe yuvarlatms                    |
+|border-image                       |Görsel veya gradient kenarlık      |
+
+### Outline Özellikleri
+|Özellik                            |Görevi                             |
+|-----------------------------------|-----------------------------------|
+|outline-width                      |Dış çizgi kalınlığı                |
+|outline-style                      |Dış çizgi stili                    |
+|outline-color                      |Dış çizgi rengi                    |
+|outline                            |Shorthand                          |
+|outline-offset                     |Dış çizginin kenarlığa uzaklığı    |
+
+### Shadow Özellikleri
+|Özellik                            |Görevi                                 |
+|-----------------------------------|---------------------------------------|
+|box-shadow                         |Kutu gölgesi                           |
+|text-shadow                        |Metin gölgesi                          |
+|filter: drop-shadow()              |Görüntünün görünür şekline göre gölge  |
+
+### En Sık Kullanılan CSS Desenleri
+- Standart kart kenarlığı:
+```
+    .card {
+        border: 1px solid #e5e2da;
+        border-radius: 12px;
+    }
+```
+
+- Hafif kart gölgesi:
+```
+    .card {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+```
+
+- Klavye odağı:
+```
+    .button:focus-visible {
+        outline: 3px solid #26251f;
+        outline-offset: 3px;
+    }
+```
+
+- Gradient kenarlık:
+```
+    .card {
+        border: 2px solid transparent;
+        border-radius: 12px;
+
+        background:
+            linear-gradient(white, white) padding-box,
+            linear-gradient(to right, #7d8570, #cfc6ae) border-box;
+    }
+```
+
+## Genel Mantık Şeması
+```
+    CSS BORDERS, OUTLINE & SHADOWS
+    │
+    ├── BORDER
+    │   ├── border-width
+    │   ├── border-style
+    │   ├── border-color
+    │   ├── border (shorthand)
+    │   ├── Yönlere özel kenarlıklar
+    │   ├── border-radius
+    │   └── border-image
+    │
+    ├── OUTLINE
+    │   ├── outline-width
+    │   ├── outline-style
+    │   ├── outline-color
+    │   ├── outline-offset
+    │   └── :focus-visible
+    │
+    └── SHADOW
+        ├── box-shadow
+        │   ├── X / Y kayması
+        │   ├── Blur
+        │   ├── Spread
+        │   ├── Color
+        │   └── Inset
+        │
+        ├── Çoklu gölgeler
+        ├── text-shadow
+        └── drop-shadow()
+```
